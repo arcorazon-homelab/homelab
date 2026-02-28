@@ -1,0 +1,18 @@
+# Dependencias
+node_modules/
+npm-debug.log
+
+# Seguridad y Llaves (CRÍTICO)
+*.json
+*.pem
+*.key
+.env
+
+# Archivos de Apigee que no deben ir a GitHub
+service-accounts/
+overrides.yaml
+
+# Sistema
+.DS_Store
+dist/
+build/

@@ -1,0 +1,12 @@
+services:
+  mi-app:
+    build: .
+    container_name: app-automatizada
+    ports:
+      - "3000:3000"
+    environment:
+      - DB_USER=sa
+      - DB_PASS=AdminSQL1
+      - DB_IP=192.168.68.31
+      - DB_NAME=mi_base_de_datos
+    restart: always

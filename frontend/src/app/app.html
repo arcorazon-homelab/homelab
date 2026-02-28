@@ -1,0 +1,102 @@
+<div class="min-h-screen bg-gray-100 p-4 md:p-8 font-sans">
+  
+  <div *ngIf="mensaje()" 
+    [class]="mensaje()?.tipo === 'success' ? 'bg-green-600' : 'bg-red-600'"
+    class="fixed top-5 right-5 z-50 text-white px-6 py-3 rounded-xl shadow-2xl transition-all animate-bounce">
+    {{ mensaje()?.texto }}
+  </div>
+
+  <div class="max-w-5xl mx-auto">
+    
+    <header class="flex flex-col md:flex-row justify-between items-center mb-8 bg-white p-6 rounded-2xl shadow-sm border border-gray-200 gap-4">
+      <div>
+        <h1 class="text-2xl font-black text-indigo-600 tracking-tight text-center md:text-left">Stack MEAN Pro</h1>
+        <p class="text-gray-500 text-sm font-medium">Gestión de Usuarios en Proxmox</p>
+      </div>
+      
+      <div class="relative w-full md:w-64">
+        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
+          🔍
+        </span>
+        <input (input)="filtro.set(buscarInput.value)" #buscarInput type="text" placeholder="Buscar usuario..."
+          class="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      
+      <div class="lg:col-span-1">
+        <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100 sticky top-8">
+          <h2 class="text-lg font-bold text-gray-800 mb-6">
+            {{ usuarioEnEdicion() ? '✏️ Editar' : '👤 Nuevo' }} Usuario
+          </h2>
+          
+          <div class="space-y-5">
+            <div>
+              <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Nombre</label>
+              <input (input)="0" #nombreInput type="text" 
+                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all">
+            </div>
+            
+            <div>
+              <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Email</label>
+              <input (input)="0" #emailInput type="email" 
+                [class.border-red-500]="emailInput.value && !emailInput.value.includes('@')"
+                class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all">
+              <p *ngIf="emailInput.value && !emailInput.value.includes('@')" class="text-[10px] text-red-500 mt-1 font-bold">Email inválido</p>
+            </div>
+            
+            <button 
+              [disabled]="!nombreInput.value || !emailInput.value.includes('@')"
+              (click)="guardar(nombreInput.value, emailInput.value); nombreInput.value=''; emailInput.value=''; mostrarToast('Operación exitosa')"
+              class="w-full disabled:bg-gray-200 disabled:shadow-none bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-lg shadow-indigo-100 active:scale-[0.95]">
+              {{ usuarioEnEdicion() ? 'Guardar Cambios' : 'Registrar' }}
+            </button>
+            
+            <button *ngIf="usuarioEnEdicion()" (click)="usuarioEnEdicion.set(null); nombreInput.value=''; emailInput.value=''"
+              class="w-full bg-gray-50 text-gray-500 font-semibold py-3 px-4 rounded-xl border border-gray-100">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="text-[10px] font-black text-gray-400 uppercase border-b border-gray-50 bg-gray-50/50">
+                <th class="px-6 py-4 tracking-widest">Información</th>
+                <th class="px-6 py-4 text-right tracking-widest">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+              <tr *ngFor="let u of usuariosFiltrados()" class="group hover:bg-indigo-50/30 transition-all">
+                <td class="px-6 py-5">
+                  <div class="flex items-center gap-3">
+                    <div class="h-10 w-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">
+                      {{ u.nombre.charAt(0).toUpperCase() }}
+                    </div>
+                    <div>
+                      <div class="font-bold text-gray-800">{{ u.nombre }}</div>
+                      <div class="text-xs text-gray-400">{{ u.email }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-5 flex justify-end gap-2">
+                  <button (click)="prepararEdicion(u, nombreInput, emailInput)" class="p-2 text-blue-400 hover:text-blue-600">✏️</button>
+                  <button (click)="borrar(u._id); mostrarToast('Usuario eliminado', 'error')" class="p-2 text-red-400 hover:text-red-600">🗑️</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          
+          <div *ngIf="usuariosFiltrados().length === 0" class="p-20 text-center text-gray-400 font-medium">
+             No se encontraron usuarios que coincidan con "{{ filtro() }}"
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
